@@ -33,8 +33,56 @@ init_grid :: proc() -> Grid {
 	return grid
 }
 
+// The 8 directions: up-left, up, up-right, left, right, down-left, down, down-right.
+NEIGHBOURS :: [8][2]int{{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}}
+
+// Compute the next generation from the current grid.
+step :: proc(current: Grid) -> Grid {
+	next: Grid
+
+	// Iterate over the entire grid, checking all neighbours for each cell.
+	for y in 0 ..< GRID_SIZE {
+		for x in 0 ..< GRID_SIZE {
+			// Count live neighbours.
+			live_neighbours := 0
+
+			// Calculate position in the grid for each neighbour.
+			for n in NEIGHBOURS {
+				ny := y + n[0]
+				nx := x + n[1]
+
+				// Bounds check to make sure neighbour is within the grid.
+				// Must be index 0 to 99.
+				if ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE {
+					// Cast the boolean to an int for each valid neighbour to track neighbour count.
+					live_neighbours += int(current[ny][nx])
+				}
+			}
+
+			// Apply the game rules.
+			if current[y][x] {
+				// Value is true so the cell is alive.
+				// If the number of live neighbours is 2 or 3, then the cell will survive.
+				// If the expression is true than the next grid cell will be true, otherwise it will be false.
+				next[y][x] = live_neighbours == 2 || live_neighbours == 3
+			} else {
+				// Value is false so the cell is dead.
+				// The cell will stay dead unless it has 3 live neighbours.
+				next[y][x] = live_neighbours == 3
+			}
+
+		}}
+
+	return next
+}
+
 main :: proc() {
 	grid := init_grid()
 
-	fmt.println(grid[0][:10])
+	fmt.println("--Iteration 1--")
+	fmt.println(grid[50][:10])
+
+	fmt.println("--Iteration 2--")
+	next := step(grid)
+	fmt.println(next[50][:10])
 }
