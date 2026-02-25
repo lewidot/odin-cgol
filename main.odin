@@ -11,10 +11,21 @@ import "core:math/rand"
 
 GRID_SIZE :: 100
 
+// The 8 directions: up-left, up, up-right, left, right, down-left, down, down-right.
+NEIGHBOURS :: [8][2]int{{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}}
+
 // Grid is a fixed size 2D array.
 // e.g. 100 rows with 100 columns.
 // `true` means alive and `false` means dead which makes it simple to count neighbours.
 Grid :: [GRID_SIZE][GRID_SIZE]bool
+
+// The game state.
+// The current grid and a timer that controls the simulation speed.
+// The timer is so that it does not iterate at the frame rate, instead allowing us to accumulate time between state changes.
+State :: struct {
+	grid:     Grid,
+	time_acc: f32,
+}
 
 // Initialise the starting Grid state.
 // Each cell has a 50% chance of being alive.
@@ -32,9 +43,6 @@ init_grid :: proc() -> Grid {
 
 	return grid
 }
-
-// The 8 directions: up-left, up, up-right, left, right, down-left, down, down-right.
-NEIGHBOURS :: [8][2]int{{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}}
 
 // Compute the next generation from the current grid.
 step :: proc(current: Grid) -> Grid {
