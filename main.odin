@@ -8,6 +8,7 @@ package main
 
 import "core:fmt"
 import "core:math/rand"
+import rl "vendor:raylib"
 
 GRID_SIZE :: 100
 
@@ -85,12 +86,19 @@ step :: proc(current: Grid) -> Grid {
 }
 
 main :: proc() {
-	grid := init_grid()
+	// Create the raylib window.
+	rl.InitWindow(800, 600, "Conway's Game of Life")
+	defer rl.CloseWindow()
 
-	fmt.println("--Iteration 1--")
-	fmt.println(grid[50][:10])
+	// Let the user resize the window.
+	rl.SetWindowState({.WINDOW_RESIZABLE})
 
-	fmt.println("--Iteration 2--")
-	next := step(grid)
-	fmt.println(next[50][:10])
+	// Target 60fps.
+	rl.SetTargetFPS(60)
+
+	// Initialise the state.
+	state := State {
+		grid     = init_grid(),
+		time_acc = 0,
+	}
 }
