@@ -81,8 +81,8 @@ step :: proc(current: Grid) -> Grid {
 				// The cell will stay dead unless it has 3 live neighbours.
 				next[y][x] = live_neighbours == 3
 			}
-
-		}}
+		}
+	}
 
 	return next
 }
