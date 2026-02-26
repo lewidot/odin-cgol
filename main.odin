@@ -101,6 +101,57 @@ update :: proc(state: ^State) {
 	}
 }
 
+// The render procedure to run each frame that displays the grid state.
+render :: proc(state: ^State) {
+	// Get the current window dimensions. This handles resizing.
+	screen_w := f32(rl.GetScreenWidth())
+	screen_h := f32(rl.GetScreenHeight())
+
+	// Use 90% of the smaller dimension so the grid fits with padding.
+	min_dim := min(screen_w, screen_h)
+	grid_length := 0.9 * min_dim
+
+	// Centre the grid on the screen.
+	start_x: f32
+	start_y: f32
+
+	if screen_h > screen_w {
+		// Window is taller so center vertically with x axis padding.
+		start_x = 0.1 * min_dim
+		start_y = (screen_h - grid_length) / 2
+	} else {
+		// Window is square or wide so center horizontally.
+		start_y = 0.1 * min_dim
+		start_x = (screen_w - grid_length) / 2
+	}
+
+	// Each cell is a square.
+	cell_size := grid_length / f32(GRID_SIZE)
+
+	// Draw the grid.
+	rl.BeginDrawing()
+	defer rl.EndDrawing()
+
+	rl.ClearBackground(rl.BLACK)
+
+	// Iterate through grid and draw a rectangle for each alive cell.
+	for y in 0 ..< GRID_SIZE {
+		y_pos := start_y + f32(y) * cell_size
+
+		for x in 0 ..< GRID_SIZE {
+			if state.grid[y][x] {
+				// Draw a rectangle with position, size and colour.
+				rl.DrawRectangleV(
+					{start_x + f32(x) * cell_size, y_pos},
+					{cell_size - 1, cell_size - 1}, // size (1px gap)
+					rl.RED,
+				)
+			}
+		}
+	}
+
+}
+
 main :: proc() {
 	// Create the raylib window.
 	rl.InitWindow(800, 600, "Conway's Game of Life")
@@ -116,5 +167,11 @@ main :: proc() {
 	state := State {
 		grid     = init_grid(),
 		time_acc = 0,
+	}
+
+	// Run the simulation.
+	for !rl.WindowShouldClose() {
+		update(&state)
+		render(&state)
 	}
 }
