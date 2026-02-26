@@ -15,6 +15,9 @@ GRID_SIZE :: 100
 // The 8 directions: up-left, up, up-right, left, right, down-left, down, down-right.
 NEIGHBOURS :: [8][2]int{{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}}
 
+// Seconds between simulation ticks.
+STEP_INTERVAL :: 0.075
+
 // Grid is a fixed size 2D array.
 // e.g. 100 rows with 100 columns.
 // `true` means alive and `false` means dead which makes it simple to count neighbours.
@@ -83,6 +86,19 @@ step :: proc(current: Grid) -> Grid {
 		}}
 
 	return next
+}
+
+// The game update loop that runs every frame.
+update :: proc(state: ^State) {
+	// Accumulate the time since the last frame.
+	state.time_acc += rl.GetFrameTime()
+
+	// Step to the next iteration when enough time has passed.
+	if state.time_acc > STEP_INTERVAL {
+		// Reset timer.
+		state.time_acc = 0
+		state.grid = step(state.grid)
+	}
 }
 
 main :: proc() {
